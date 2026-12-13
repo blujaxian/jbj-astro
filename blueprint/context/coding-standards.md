@@ -1,55 +1,53 @@
 # Coding Standards
 
-> Your conventions. Edit these once to match your stack. The defaults below
-> assume Next.js + TypeScript + Tailwind + Prisma; change or trim anything that
-> doesn't fit your project.
->
-> Run `/onboard` after installing the Blueprint. It tunes this file to the real
-> project stack, along with `AGENTS.md`, `CLAUDE.md` when present,
-> `ai-interaction.md`, `.gitignore`, and README placement. Review the result
-> before `/overview`.
+> Tuned for Astro 7 + TypeScript + Tailwind CSS v4 on Cloudflare Workers. Edit as
+> the project establishes its own conventions.
 
 ## TypeScript
 
-- Strict mode enabled
+- Strict mode enabled (`astro/tsconfigs/strict`)
 - No `any` types - use proper typing or `unknown`
-- Define interfaces for all props, API responses, and data models
+- Type component props with an `interface Props` in the frontmatter
 - Use type inference where obvious, explicit types where helpful
 
-## React
+## Astro
 
-- Functional components only (no class components)
-- Use hooks for state and side effects
+- Use `.astro` components by default; they ship no client JavaScript
+- Pages are prerendered by default. Opt a route into on-demand rendering with
+  `export const prerender = false` only when it needs request-time data
+- For small interactions, prefer a `<script>` in the component over adding a UI
+  framework. None is installed; adding one is an explicit decision
+- If a UI framework is added, hydrate only the components that need it, with the
+  least eager `client:*` directive that works
 - Keep components focused - one job per component
-- Extract reusable logic into custom hooks
 
-## Next.js
+## Cloudflare Workers
 
-- Server components by default
-- Only use `'use client'` when needed (interactivity, hooks, browser APIs)
-- Use Server Actions for form submissions and simple mutations
-- Use API routes when you need:
-  - Webhooks (Clerk, GitHub, etc.)
-  - File uploads with progress tracking
-  - Long-running operations
-  - Specific HTTP status codes or headers
-  - Endpoints for future mobile/CLI clients
-  - Third-party integrations
-- Otherwise, fetch data directly in server components
-- Dynamic routes for item/collection pages
+- Server code runs in the Workers runtime, not Node.js. Check that a dependency
+  supports Workers before adding it
+- Read bindings and secrets with `import { env } from "cloudflare:workers"`
+- Never commit secrets. Keep local values in the gitignored `.dev.vars` or `.env`
+- Run `npm run generate-types` after changing bindings
+
+## Package Manager
+
+- Use npm and commit `package-lock.json`
 
 ## File Organization
 
-- Components: `src/components/[feature]/ComponentName.tsx`
-- Pages: `src/app/[route]/page.tsx`
-- Server Actions: `src/actions/[feature].ts`
-- Types: `src/types/[feature].ts`
-- Lib/Utils: `src/lib/[utility].ts`
+`src/pages/` and `src/styles/` exist today. Create the others when first needed.
+
+- Pages and endpoints: `src/pages/`
+- Global styles: `src/styles/global.css`
+- Components: `src/components/ComponentName.astro`
+- Layouts: `src/layouts/LayoutName.astro`
+- Shared logic: `src/lib/[utility].ts`
+- Files served unprocessed: `public/`
 
 ## Naming
 
-- Components: PascalCase (`ItemCard.tsx`)
-- Files: Match component name or kebab-case
+- Components and layouts: PascalCase (`ItemCard.astro`)
+- Page files: kebab-case, since the filename becomes the URL
 - Functions: camelCase
 - Constants: SCREAMING_SNAKE_CASE
 - Types/Interfaces: PascalCase (no prefix)
@@ -57,30 +55,23 @@
 ## Styling
 
 - Tailwind CSS for all styling
-- Tailwind v4: CSS-first config (`@theme` in `globals.css`), no `tailwind.config.js`
-- Use shadcn/ui components where applicable
+- Tailwind v4: CSS-first config (`@theme` in `src/styles/global.css`), no
+  `tailwind.config.js`
 - No inline styles
-- Dark mode first, light mode as option
 
-## Database
+> TODO: theme direction (colors, type, light or dark) once the plan covers UI/UX.
 
-- Use Prisma ORM for all database operations
-- Always use `prisma migrate dev` for schema changes (not `db push`)
-- Run `prisma migrate status` before committing to verify migrations are in sync
-- Production deployments must run `prisma migrate deploy` before the app starts
+## Data and Validation
 
-## Data Fetching
+> TODO: no database, content collection, API, or auth is configured. Record the
+> conventions when the plan establishes one.
 
-- Server components fetch directly with Prisma
-- Client components use Server Actions
-- Validate all inputs with Zod
-- Scope every user-owned query by the authenticated Clerk user id (`clerkUserId`); never trust a client-supplied user id
+- Validate untrusted input on the server wherever a form or endpoint accepts it
 
 ## Error Handling
 
-- Use try/catch in Server Actions
-- Return `{ success, data, error }` pattern from actions
-- Display user-friendly error messages via toast
+- Return meaningful HTTP status codes from endpoints
+- Show user-friendly messages; do not expose internal error details
 
 ## Testing
 
@@ -125,9 +116,8 @@ of the switch; the skills and `ai-interaction.md` only point back here.
 - Run them via the project's test command (see Commands in `AGENTS.md`), not a
   hardcoded tool name.
 
-Stack binding (swap for yours): a TypeScript app uses Vitest, `vi.mock()` for
-external dependencies (Prisma, Clerk, etc.), and `vi.useFakeTimers()` for
-time-dependent logic; a Python app would use pytest; a Go app `go test`.
+Stack binding: no runner is installed. If `/tests` adds one, prefer Vitest, which
+shares Astro's Vite pipeline.
 
 ## Browser Verification
 

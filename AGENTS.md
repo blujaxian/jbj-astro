@@ -13,7 +13,9 @@ for optional tool settings.
 
 ## What this is
 
-A description of your project and the problem it solves.
+`jbj-astro` is an Astro 7 + Tailwind CSS v4 site targeting Cloudflare Workers.
+
+> TODO: add the purpose and audience once `blueprint/project-plan.md` is written.
 
 This project is built with the **AI Blueprint**, a workflow layer, not an
 app skeleton. To start a new project, scaffold the app first in an empty folder
@@ -81,17 +83,24 @@ explicit-only `autopilot` and `continuous`.
 
 ## Commands
 
-<!-- blueprint:onboarding-required -->
-For a standard Next.js project. Change or remove if you're using something else.
+Package manager: npm. Node `>=22.23.4`.
 
-- Dev server: `npm run dev` (http://localhost:3000)
-- Build: `npm run build`
-- Production server: `npm run start`
-- Lint: `npm run lint`
+- Install: `npm install`
+- Dev server: `npm run dev` (http://localhost:4321)
+- Build: `npm run build` (outputs to `dist/`)
+- Preview: `npm run preview` (run the build first)
+- Generate Worker types: `npm run generate-types` (writes the gitignored
+  `worker-configuration.d.ts`)
 
-Testing is opt-in. If this project does not already have a unit test runner, run
-`/tests` or `$tests` to add one and update this section with the real test
-commands.
+Known issue: `npm run dev` and `npm run build` currently fail.
+`@astrojs/cloudflare` 15 does not read `wrangler.jsonc` and requires
+`cloudflare.config.ts`. Its error recommends `npx cf migrate --bundler vite`.
+Remove this note once both commands pass.
+
+No lint, format, typecheck, test, or `Verify` command is configured.
+
+Testing is opt-in, so tests are not a gate yet. Run `/tests` or `$tests` to add a
+unit test runner and update this section with the real test commands.
 
 Browser testing is also opt-in. Run `/tests browser` or `$tests browser` to add
 or normalize a browser harness and document its exact command as `Browser
