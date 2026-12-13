@@ -27,7 +27,8 @@
   supports Workers before adding it
 - Read bindings and secrets with `import { env } from "cloudflare:workers"`
 - Never commit secrets. Keep local values in the gitignored `.dev.vars` or `.env`
-- Run `npm run generate-types` after changing bindings
+- Declare bindings in `cloudflare.config.ts`. Dev and build regenerate their types
+  in `.cloudflare/types/`
 
 ## Package Manager
 

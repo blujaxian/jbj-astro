@@ -87,15 +87,11 @@ Package manager: npm. Node `>=22.23.4`.
 
 - Install: `npm install`
 - Dev server: `npm run dev` (http://localhost:4321)
-- Build: `npm run build` (outputs to `dist/`)
+- Build: `npm run build` (outputs to `.cloudflare/output/`)
 - Preview: `npm run preview` (run the build first)
-- Generate Worker types: `npm run generate-types` (writes the gitignored
-  `worker-configuration.d.ts`)
+- Deploy: `npm run deploy` (publishes to Cloudflare; run only when explicitly asked)
 
-Known issue: `npm run dev` and `npm run build` currently fail.
-`@astrojs/cloudflare` 15 does not read `wrangler.jsonc` and requires
-`cloudflare.config.ts`. Its error recommends `npx cf migrate --bundler vite`.
-Remove this note once both commands pass.
+Dev and build regenerate the Worker types in `.cloudflare/types/`.
 
 No lint, format, typecheck, test, or `Verify` command is configured.
 
