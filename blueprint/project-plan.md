@@ -1,51 +1,182 @@
 # Project Plan
 
-> One of the two planning docs you provide. Use as much detail as the project
-> needs, including rationale, constraints, examples, edge cases, and explicit
-> exclusions that should guide later feature work. Draft it directly, develop it
-> through any AI conversation, or optionally run `/discovery` for a guided deep
-> planning session. The content is always yours to direct. When it is filled in,
-> run `/overview` to generate the project overview from this plus `build-plan.md`.
-
 ## 1. Problem - What problem are we solving?
 
-Add the problem that this project solves and its main purpose
+This is Jason Blujaxian Jackson's personal publishing site. It exists to share
+tech knowledge through articles, how-tos, and write-ups of homelab and coding
+projects, and to give readers a way to get in touch.
+
+It replaces the current Hugo site at jasonblujaxianjackson.com. The rebuild has
+two goals: move from Hugo to Astro, and give the site a completely different
+look and feel.
+
+**Success:** a reader leaves knowing something about tech they didn't know
+before.
 
 ## 2. Users - Who is this for?
 
-What kind of users are you focusing on? eg. new programmers, college students, single people
+- **Readers:** technology geeks and nerds who are comfortable with technical
+  depth. They may arrive on a single article from a search or shared link, so
+  every article must stand on its own and lead to related material.
+- **Author:** one person, Jason, who writes in an editor and publishes through
+  git.
+
+Readers never need an account.
 
 ## 3. Features - What does the MVP need?
 
-High level list of features. One line each, don't go into deep detail
+### Pages
+
+- **Landing:** game-style hero, latest posts, featured projects, short about
+  section, contact and social links
+- **Blog:** articles and how-tos together, separated by category
+- **Projects:** a listing plus one page per project
+- **About:** presented in the style of a game character sheet
+- **Contact:** a form plus social links
+
+### Blog
+
+- Categories and tags
+- Table of contents, reading time, and previous/next links
+- Code blocks with syntax highlighting and a copy button
+
+### Projects and build logs
+
+- A post can name the project it belongs to. The project page lists those posts
+  as its build log, and each post links back to its project.
+- Homelab and coding projects share one layout with optional parts:
+  - Coding: repository and demo links
+  - Homelab: hardware list, network or architecture diagram, photos
+
+### Contact form
+
+- Fields: name, email, message
+- Resend delivers the message by email, and replying goes to the sender
+- Spam protection: a hidden trap field plus Cloudflare Turnstile
+- If sending fails, show a clear error and keep what the person typed
+- Social links beside the form act as a backup contact route
+
+### Site-wide
+
+- Light and dark themes
+- RSS feed
+- Sitemap and social preview tags
+- Old article URLs kept or redirected
+
+### Later, not in the MVP
+
+- Search and related posts, once there are enough posts to make them useful
+- Comments, which add moderation and a third-party service
+- Newsletter, which adds subscriber data and an ongoing commitment
+
+### Excluded
+
+- Analytics
+- Reader accounts
+- CMS or admin area
+- Database
+- Music player, friends page, and made-up stats from the reference sites
 
 ## 4. Data - What are we storing?
 
-List of data that will be stored eg. users, products, stats
+All content lives in the repository as Markdown with validated front matter.
+There is no database.
+
+- **Post:** title, description, publish date, optional updated date, category,
+  tags, cover image, draft flag, optional project
+- **Project:** title, summary, type (homelab or coding), status, start date,
+  tech or gear used, cover image, featured flag, optional repository link, demo
+  link, hardware list, diagram, and photos
+- **Site details:** social links and short bio
+
+Rules:
+
+- Drafts never appear on the published site, in listings, or in the RSS feed.
+- A post that names a project that doesn't exist should fail the build.
+- A project with no posts yet still has a complete page.
+
+Contact messages are not stored by the site. They exist only in the email that
+is delivered.
 
 ## 5. Tech - What stack are we using?
 
-The stack this project will use eg. Next.js, Neon Postgres, ShadCN UI, Claude Haiku for content generation
+- Astro 7 and Tailwind CSS v4
+- Cloudflare Workers through `@astrojs/cloudflare`
+- Markdown files in Astro content collections
+- Resend for contact email
+- Cloudflare Turnstile for spam protection
+
+Pages are prebuilt as static files. Only the contact form submission runs on
+the server.
+
+Markdown was chosen over a CMS or custom admin because it needs no extra
+service, keeps articles portable and versioned, and fits the author's existing
+workflow. A CMS can be added on top of the same files later.
 
 ## 6. Monetize - How will this make money?
 
-Explain how you plan to make money. eg. Ads, memberships, etc
+It won't. Making money is not a goal of this site.
 
 ## 7. UI/UX - How should this look and feel?
 
-Describe the look and feel. Add examples if you want
+**Retro on the outside, modern on the inside.**
+
+- **8-BitQuest** (https://8-bitquest.domidex01.workers.dev/): take the gamey
+  look and pixel fonts. This leads on the landing, projects, and about pages.
+- **Solitude** (https://astro-solitude.efu.me/): take the look and feel of the
+  navigation bar and the cards.
+- The navigation bar and cards appear everywhere, so they join the two styles:
+  Solitude's layout and behavior with retro details.
+
+Guidelines:
+
+- Pixel fonts are for headings and labels. Article text uses a readable,
+  non-pixel font, because pixel type is tiring in long how-tos.
+- Navigation uses plain names such as Blog and Projects. Game flavor belongs in
+  headings, project statuses, and small details.
+- Light and dark themes share one set of colors, borders, and components.
+- The site works with a keyboard, meets readable contrast in both themes,
+  respects reduced-motion settings, and works well on phones.
+- The references are inspiration. Do not copy their code or artwork.
+
+Screenshots of Solitude's navigation bar and cards and of 8-BitQuest's homepage
+are in `blueprint/reference/screenshots/`.
 
 ## 8. Deployment - Where and how will this ship?
 
-Target host if known, such as Render or Vercel. Include app type, build command,
-start command or output directory, env vars by name, database or storage needs,
-workers or cron jobs, health check path, and domain notes if you know them.
+- **Host:** Cloudflare Workers
+- **Domain:** jasonblujaxianjackson.com, with DNS already on Cloudflare
+- **Build:** `npm run build`, which outputs to `.cloudflare/output/`
+- **Deploy:** `npm run deploy`, run by hand
+- **Storage, background jobs, cron:** none
+
+Settings the contact form needs (proposed names):
+
+- `RESEND_API_KEY` (secret)
+- `TURNSTILE_SECRET_KEY` (secret)
+- `TURNSTILE_SITE_KEY`
+- `CONTACT_FROM_EMAIL`
+- `CONTACT_TO_EMAIL`
+
+Resend setup: create the account and verify a sending subdomain. Using a
+subdomain keeps its DNS records apart from the domain's existing email.
+
+Cutover: check the finished site on its temporary Workers address, confirm the
+old article URLs and the contact form work, switch the domain, then retire the
+Hugo site.
 
 ## 9. Usage model and constraints (optional)
 
-Record only what is known and relevant: expected user count and approximate scale;
-local, internal, or internet-facing operation; trusted or adversarial users;
-single-tenant or multi-tenant use when applicable; required security, compliance,
-availability, or audit constraints; and explicit non-requirements. Leave this
-section unanswered when those facts are not established. Unknown does not mean
-enterprise, hostile, multi-tenant, or single-user.
+- Public website with a single author
+- The contact form is the only place the public can submit data. Its input must
+  be validated on the server and its secrets must never reach the browser.
+- Homelab write-ups are public. Keep passwords, keys, public IP addresses, and
+  other sensitive network details out of posts, diagrams, and screenshots.
+
+## 10. Open items
+
+- [ ] URLs and Markdown files for the two existing articles
+- [ ] One or two launch projects
+- [ ] Social account links
+- [x] Design screenshots in `blueprint/reference/screenshots/`
+- [ ] Resend account and verified sending subdomain
